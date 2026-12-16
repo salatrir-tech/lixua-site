@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lixua — démonstration sur de vraies annonces de Marrakech</title>
+<style>
+  :root { --ink:#101828; --muted:#5b6472; --brand:#0d3b66; --line:#e6ebf2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 22px; }
+  header { background:var(--brand); color:#fff; padding:16px 0; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .tag { background:#ffd166; color:#3d2c00; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .intro { padding:34px 0 10px; }
+  h1 { font-size:28px; margin:0 0 10px; }
+  p { color:var(--muted); }
+  .banner { background:#fff7e6; border-inline-start:3px solid #e0a300; padding:14px 16px; border-radius:10px; font-size:14.5px; color:#4a3a00; margin:14px 0 26px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-bottom:40px; }
+  th { text-align:start; background:#eef3f9; padding:9px 10px; }
+  td { border-top:1px solid var(--line); padding:9px 10px; }
+  td a { color:var(--brand); }
+  .price { font-weight:700; white-space:nowrap; }
+  .ask { background:#f4f7fb; border-radius:12px; padding:16px 18px; font-size:14.5px; margin-bottom:30px; }
+  code { background:#eef3f9; padding:1px 5px; border-radius:5px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <strong>lixua · démonstration</strong>
+    <span class="tag">annonces réelles · aucune agence fictive</span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h1>Le réceptionniste, sur des annonces réellement publiées à Marrakech</h1>
+    <p>Les onze biens ci-dessous sont des annonces publiques reprises de leur portail d'origine le 16 décembre 2026,
+       avec leur prix et leur surface tels qu'ils y figurent. Le réceptionniste ne connaît que ce stock : posez-lui
+       une question sur un bien absent, il le dira au lieu d'inventer.</p>
+    <div class="banner">Ceci est une démonstration technique. Elle n'est pas affiliée aux agences qui publient ces
+      annonces et ne vend aucun de ces biens. Chaque ligne renvoie à la page de résultats d'origine.</div>
+    <div class="ask">Essayez : <code>appartement à Guéliz à moins de 1,5 million</code> ·
+      <code>quelle est la surface du riad MB-11 ?</code> · <code>كم سعر الفيلا MB-02؟</code> ·
+      <code>je cherche une villa à Casablanca</code></div>
+  </div>
+  <table>
+    <thead><tr><th>Réf.</th><th>Bien</th><th>Quartier</th><th>Surface</th><th>Prix</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>MB-01</td><td>Studio avec chambre en résidence avec lagon</td><td>Route Amizmiz</td><td>47 m²</td><td class="price">1 314 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-02</td><td>Grande villa 312 m², 5 chambres, piscine</td><td>Route Amizmiz</td><td>312 m²</td><td class="price">395 000 EUR</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-03</td><td>Appartement à vendre à Guéliz</td><td>Guéliz</td><td>34 m²</td><td class="price">840 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-04</td><td>Appartement neuf tout équipé à 1 min de Plaza</td><td>Guéliz</td><td>46 m²</td><td class="price">1 590 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-05</td><td>Appartement à vendre à Agdal</td><td>Agdal</td><td>65 m²</td><td class="price">1 226 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-06</td><td>Studio vue sur la piscine</td><td>Semlalia / Guéliz</td><td>47 m²</td><td class="price">1 150 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-07</td><td>Riad Titré, médina, accès voiture</td><td>Médina</td><td>147 m²</td><td class="price">4 100 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-08</td><td>Appartement neuf T3</td><td>Bouakkaz</td><td>53 m²</td><td class="price">680 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-09</td><td>Appartement 134 m²</td><td>Marrakech</td><td>134 m²</td><td class="price">1 515 000 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-10</td><td>Villa 3 chambres vue Atlas</td><td>Route de l'Ourika</td><td>260 m²</td><td class="price">2 773 900 MAD</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+      <tr><td>MB-11</td><td>Riad rénové avec hammam et terrasses</td><td>Kasbah</td><td>135 m²</td><td class="price">341 000 EUR</td><td><a href="https://www.mubawab.ma/fr/ct/marrakech/immobilier-a-vendre" rel="nofollow noopener" target="_blank">Mubawab</a></td></tr>
+    </tbody>
+  </table>
+</div>
+<script src="demo-engine.js"></script>
+<script src="widget.js" data-office="marrakech" data-mode="static" data-color="#0d3b66" defer></script>
+</body>
+</html>

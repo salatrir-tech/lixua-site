@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lixua — le réceptionniste IA de votre agence immobilière</title>
+<style>
+  :root { --ink:#101828; --muted:#5b6472; --brand:#0d3b66; --line:#e6ebf2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 22px; }
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; height:68px; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:-.3px; color:var(--brand); }
+  .logo span { color:#8aa4bf; font-weight:600; font-size:13px; margin-inline-start:8px; letter-spacing:0; }
+  nav a { color:var(--muted); text-decoration:none; margin-inline-start:22px; font-size:14px; }
+  .hero { padding:64px 0 40px; background:linear-gradient(180deg,#f5f8fc,#fff); }
+  .hero h1 { font-size:42px; line-height:1.15; margin:0 0 16px; max-width:760px; letter-spacing:-.5px; }
+  .hero p { font-size:18px; color:var(--muted); max-width:660px; margin:0 0 26px; }
+  .cta { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; padding:13px 22px; border-radius:10px; font-weight:600; }
+  .cta.secondary { background:#fff; color:var(--brand); border:1px solid #cfdbe8; margin-inline-start:10px; }
+  section { padding:44px 0; border-top:1px solid var(--line); }
+  h2 { font-size:26px; margin:0 0 8px; letter-spacing:-.2px; }
+  .sub { color:var(--muted); margin:0 0 26px; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:16px; }
+  .card p { margin:0; color:var(--muted); font-size:14.5px; }
+  .prices { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .plan { border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .plan.featured { border-color:var(--brand); box-shadow:0 10px 30px rgba(13,59,102,.08); }
+  .plan .amount { font-size:30px; font-weight:800; color:var(--brand); margin:6px 0 2px; }
+  .plan .per { color:var(--muted); font-size:13px; }
+  .plan ul { padding-inline-start:18px; margin:14px 0 0; color:#344054; font-size:14.5px; }
+  .plan li { margin-bottom:6px; }
+  .note { background:#f4f7fb; border-radius:12px; padding:18px 20px; font-size:14.5px; color:#344054; }
+  .proof { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+  .proof div { background:#f8fafc; border-radius:12px; padding:16px; font-size:14px; color:#344054; }
+  footer { padding:30px 0 50px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+  .fr-en { font-size:13px; color:#8aa4bf; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">lixua <span>réceptionniste IA</span></div>
+    <nav>
+      <a href="#produit">Produit</a>
+      <a href="#prix">Tarifs</a>
+      <a href="demo.html">Démo</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Chaque demande reçoit une réponse, même à 23 h, et elle ne contient jamais un prix inventé.</h1>
+    <p>lixua est un réceptionniste IA pour les agences immobilières. Il répond aux visiteurs de votre site
+       uniquement à partir de vos propres annonces, cite la référence du bien, collecte le client et prend la
+       demande de visite. Quand l'information n'est pas dans votre stock, il le dit et passe la main à un humain.</p>
+    <a class="cta" href="demo.html">Voir la démo sur de vraies annonces</a>
+    <a class="cta secondary" href="#prix">Tarifs</a>
+    <div class="fr-en" style="margin-top:18px">Disponible en français, arabe, anglais et espagnol · 14 jours d'essai · sans frais d'installation</div>
+  </div>
+</div>
+
+<section id="produit">
+  <div class="wrap">
+    <h2>Ce qu'il fait, précisément</h2>
+    <p class="sub">Un seul produit, branché sur votre fichier d'annonces. Pas de CRM imposé, pas de migration.</p>
+    <div class="grid3">
+      <div class="card"><h3>Il répond de vos annonces</h3>
+        <p>Prix, surface, quartier, statut : chaque phrase vient d'une ligne de votre stock, et la référence du bien est citée sous la réponse.</p></div>
+      <div class="card"><h3>Il refuse plutôt que d'inventer</h3>
+        <p>Bien absent du stock, budget impossible, question juridique ou fiscale : il le dit et propose un conseiller. Aucun prix inventé.</p></div>
+      <div class="card"><h3>Il qualifie et transmet</h3>
+        <p>Nom, téléphone, budget, délai, secteur, note de 1 à 5. Vous recevez le client avec la conversation complète.</p></div>
+      <div class="card"><h3>Il prend la demande de visite</h3>
+        <p>La visite est enregistrée comme une demande : votre conseiller confirme le créneau. Jamais présentée comme un rendez-vous ferme.</p></div>
+      <div class="card"><h3>Quatre langues, dont l'arabe</h3>
+        <p>Français, arabe (mise en page de droite à gauche), anglais, espagnol, détectés automatiquement.</p></div>
+      <div class="card"><h3>Installé en un après-midi</h3>
+        <p>Vous exportez vos annonces en Excel ou CSV, collez une ligne de code sur votre site. Rien à changer côté serveur.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Ce que vous n'aurez pas</h2>
+    <p class="sub">Les promesses que nous ne faisons pas, pour que vous sachiez où vous mettez les pieds.</p>
+    <div class="proof">
+      <div>Pas de prix inventé : une réponse chiffrée porte toujours la référence du bien.</div>
+      <div>Pas de rendez-vous confirmé automatiquement : le conseiller confirme.</div>
+      <div>Pas de conseil juridique, fiscal ou financier.</div>
+      <div>Pas de frais d'installation, pas de contrat de douze mois.</div>
+    </div>
+  </div>
+</section>
+
+<section id="prix">
+  <div class="wrap">
+    <h2>Tarifs</h2>
+    <p class="sub">Sans frais d'installation. 14 jours d'essai, sans carte bancaire. Tarif annuel : deux mois offerts.</p>
+    <div class="prices">
+      <div class="plan">
+        <h3>Starter</h3><div class="amount">49 €</div><div class="per">par mois, par agence</div>
+        <ul><li>1 000 conversations / mois</li><li>1 site, 1 utilisateur</li><li>4 langues</li>
+            <li>Collecte des clients</li><li>Notifications par email</li></ul>
+      </div>
+      <div class="plan featured">
+        <h3>Professional</h3><div class="amount">99 €</div><div class="per">par mois, par agence</div>
+        <ul><li>3 000 conversations / mois</li><li>5 utilisateurs</li><li>Note de qualification</li>
+            <li>Demandes de visite + rappels</li><li>Lien vers votre CRM (webhook)</li><li>Rapport mensuel</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Business</h3><div class="amount">249 €</div><div class="per">par mois</div>
+        <ul><li>10 000 conversations / mois</li><li>10 utilisateurs, plusieurs agences</li>
+            <li>Marque blanche</li><li>API</li><li>Support prioritaire</li></ul>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:18px">Conversation supplémentaire : 15 € les 1 000, annoncé d'avance. Agences web et réseaux : offre en marque blanche sur demande.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>La démonstration</h2>
+    <p class="sub">Le réceptionniste fonctionne sur des annonces réellement publiées à Marrakech, reprises de leur
+       portail d'origine le 16 décembre 2026. Aucune agence fictive : les biens sont réels, et le stock de la démo
+       est celui de ces annonces, rien d'autre.</p>
+    <a class="cta" href="demo.html">Ouvrir la démo</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    lixua · réceptionniste IA pour agences immobilières · produit en construction, version de démonstration.
+    Aucune donnée d'agence réelle n'est utilisée dans cette page. Contact : salatrir@gmail.com
+  </div>
+</footer>
+</body>
+</html>
