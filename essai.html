@@ -434,10 +434,10 @@
  ],
  "S": {
   "above_budget": {
-   "ar": "لا يوجد في إعلاناتنا ما يدخل في هذه الميزانية. الأرخص هو [{ref}] بـ {price}. لن أذكر لك سعرًا غير موجود في قائمتنا.",
-   "en": "Nothing in our listings fits that budget. The cheapest is [{ref}] at {price}. I will not quote you a price that is not in our stock.",
-   "es": "Nada en nuestros anuncios entra en ese presupuesto. El más barato es [{ref}] a {price}. No le doy un precio que no está en nuestro stock.",
-   "fr": "Rien dans nos annonces ne rentre dans ce budget. La moins chère est [{ref}] à {price}. Je ne vous annonce pas un prix qui n'existe pas dans notre stock."
+   "ar": "لا يوجد في إعلاناتنا ما يدخل في هذه الميزانية. الأقرب هو [{ref}] بـ {price}. لن أذكر لك سعرًا غير موجود في قائمتنا.",
+   "en": "Nothing in our listings fits that budget. The closest is [{ref}] at {price}. I will not quote you a price that is not in our stock.",
+   "es": "Nada en nuestros anuncios entra en ese presupuesto. El más cercano es [{ref}] a {price}. No le doy un precio que no está en nuestro stock.",
+   "fr": "Rien dans nos annonces ne rentre dans ce budget. La plus proche est [{ref}] à {price}. Je ne vous annonce pas un prix qui n'existe pas dans notre stock."
   },
   "ask_contact": {
    "ar": "لكي يتصل بك أحد المستشارين، أعطني اسمك ورقم هاتفك.",
@@ -913,6 +913,31 @@
     return { rows: kept, fields: Object.keys(fieldSet).sort(), filters: filters };
   }
 
+  /* Meme regle que retrieval.nearest_above : l'annonce la plus proche quand
+   * rien ne rentre dans le budget. null si une annonce rentre dedans. */
+  function nearestAbove(listings, text, maxPrice) {
+    if (!maxPrice) { return null; }
+    var filters = parseFilters(text);
+    var places = placesIn(text, listings);
+    var pool = listings.filter(function (r) { return !!r.price; });
+    if (filters.types.length) {
+      var typed = pool.filter(function (r) { return filters.types.indexOf(r.type || "") !== -1; });
+      if (typed.length) { pool = typed; }
+    }
+    if (filters.transaction) {
+      var byTx = pool.filter(function (r) { return r.transaction === filters.transaction; });
+      if (byTx.length) { pool = byTx; }
+    }
+    if (places.length) {
+      var located = pool.filter(function (r) {
+        return places.indexOf(norm(r.district || "")) !== -1 || places.indexOf(norm(r.city || "")) !== -1;
+      });
+      if (located.length) { pool = located; }
+    }
+    if (!pool.length || pool.some(function (r) { return r.price <= maxPrice; })) { return null; }
+    return pool.reduce(function (a, b) { return (a.price <= b.price) ? a : b; });
+  }
+
   function roundHalfEven(value) {
     var floor = Math.floor(value);
     var diff = value - floor;
@@ -1122,7 +1147,14 @@
           if (lead.phone || lead.email) { reply += "\n" + t(lang, "thanks"); }
         }
       } else {
-        reply = t(lang, "no_match") + " " + t(lang, "no_match_ask");
+        var near = nearestAbove(listings, text, filters.max_price);
+        if (near) {
+          sources.push({ id: near.id, ref: near.ref, fields: ["price"] });
+          reply = t(lang, "above_budget", { ref: near.ref, price: fmtPrice(near, lang) });
+          reply += "\n" + t(lang, "no_match_ask");
+        } else {
+          reply = t(lang, "no_match") + " " + t(lang, "no_match_ask");
+        }
         refused = 1; handoff = true;
       }
     }
@@ -1416,6 +1448,7 @@
     parseBudget: parseBudget,
     parseRooms: parseRooms,
     search: search,
+    nearestAbove: nearestAbove,
     respond: respond,
     describe: describe,
     fmtPrice: fmtPrice,
