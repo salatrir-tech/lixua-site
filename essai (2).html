@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lixua — essayez avec vos propres annonces</title>
+<style>
+  :root { --ink:#101828; --muted:#5b6472; --brand:#0d3b66; --line:#e6ebf2; --ok:#0f7b57; --warn:#b42318; --amber:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 22px; }
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; height:68px; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:-.3px; color:var(--brand); }
+  .logo span { color:#8aa4bf; font-weight:600; font-size:13px; margin-inline-start:8px; letter-spacing:0; }
+  nav a { color:var(--muted); text-decoration:none; margin-inline-start:22px; font-size:14px; }
+  h1 { font-size:32px; line-height:1.2; margin:34px 0 10px; letter-spacing:-.4px; }
+  .lede { color:var(--muted); margin:0 0 24px; max-width:720px; }
+  .privacy { border:1px solid #cfe3d8; background:#f3faf6; border-radius:14px; padding:18px 20px; margin:0 0 28px; }
+  .privacy h2 { margin:0 0 8px; font-size:17px; color:var(--ok); }
+  .privacy ul { margin:10px 0 0; padding-inline-start:20px; color:#344054; font-size:14.5px; }
+  .privacy li { margin-bottom:4px; }
+  .panel { border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:22px; }
+  .panel h2 { margin:0 0 6px; font-size:18px; }
+  .panel .hint { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .step { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8aa4bf; }
+  .drop { border:2px dashed #c8d5e4; border-radius:14px; padding:30px 20px; text-align:center; background:#fbfdff; transition:.15s; }
+  .drop.over { border-color:var(--brand); background:#f2f7fd; }
+  .drop strong { display:block; margin-bottom:6px; }
+  .drop small { color:var(--muted); display:block; margin-bottom:14px; }
+  button, .btn { font:inherit; border-radius:10px; border:1px solid #cfdbe8; background:#fff; color:var(--brand);
+    padding:11px 18px; font-weight:600; cursor:pointer; }
+  button.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+  button.ghost { background:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .report { margin-top:18px; font-size:14.5px; }
+  .report .ok { color:var(--ok); font-weight:600; }
+  .report .bad { color:var(--warn); font-weight:600; }
+  .report ul { margin:8px 0 0; padding-inline-start:20px; color:#344054; }
+  .report code { background:#f4f7fb; padding:1px 5px; border-radius:5px; font-size:13px; }
+  .refuse { border:1px solid #f3c2bd; background:#fff6f5; border-radius:12px; padding:16px 18px; }
+  .refuse h3 { margin:0 0 6px; font-size:15px; color:var(--warn); }
+  .refuse p { margin:0; font-size:14.5px; color:#5a1a13; }
+  .thread { display:flex; flex-direction:column; gap:12px; margin:6px 0 16px; }
+  .msg { border:1px solid var(--line); border-radius:12px; padding:12px 14px; max-width:88%; }
+  .msg.user { align-self:flex-end; background:#f2f7fd; border-color:#d7e6f5; }
+  .msg.bot { align-self:flex-start; background:#fff; }
+  .msg .who { font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:#8aa4bf; margin-bottom:6px; }
+  .msg .body { white-space:pre-wrap; font-size:15px; }
+  .meta { margin-top:9px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:12.5px; }
+  .chip { background:#eef3f9; color:#33506e; border-radius:999px; padding:2px 9px; font-weight:600; }
+  .chip.src { background:#eaf6f0; color:#0f7b57; }
+  .chip.refused { background:#fdecea; color:#b42318; }
+  .chip.handoff { background:#fdf3e2; color:#8a5a00; }
+  form.ask { display:flex; gap:10px; margin-top:6px; }
+  form.ask input[type=text] { flex:1; font:inherit; padding:12px 14px; border:1px solid #cfdbe8; border-radius:10px; }
+  .examples { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0; }
+  .examples button { font-size:13.5px; padding:7px 12px; border-radius:999px; color:#33506e; background:#f7fafd; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:14px 0 0; }
+  .facts div { background:#f8fafc; border-radius:10px; padding:12px; font-size:13.5px; color:#344054; }
+  .facts b { display:block; font-size:19px; color:var(--brand); }
+  label.field { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input[type=text].plain { font:inherit; padding:10px 12px; border:1px solid #cfdbe8; border-radius:9px; width:100%; max-width:320px; }
+  .hidden { display:none !important; }
+  footer { padding:26px 0 50px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); margin-top:30px; }
+  footer a { color:var(--brand); }
+  .small { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">lixua <span>réceptionniste IA</span></div>
+    <nav>
+      <a href="index.html">Produit</a>
+      <a href="demo.html">Démo</a>
+      <a href="essai.html">Essai avec vos annonces</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>Essayez avec vos propres annonces</h1>
+  <p class="lede">Déposez votre fichier Excel ou CSV. Posez vos questions comme le ferait un visiteur.
+     Les réponses sortent de vos lignes, avec la référence du bien, et le réceptionniste refuse quand la
+     réponse n'est pas dans le fichier.</p>
+
+  <div class="privacy">
+    <h2>Vos données ne quittent pas votre navigateur</h2>
+    <ul>
+      <li>Le fichier est lu par le code de cette page, sur votre machine. Il n'est <b>jamais envoyé</b> : aucun serveur, aucun compte, aucun cookie, aucune mesure d'audience.</li>
+      <li>Rien n'est conservé : fermez l'onglet ou rechargez la page, et le contenu a disparu. Il n'y a pas de copie chez nous, donc rien à supprimer plus tard.</li>
+      <li>Les réponses sont calculées par les mêmes règles que le produit : filtres sur vos colonnes, citation de la ligne source, refus explicite plutôt qu'une invention.</li>
+      <li>Coupez le Wi-Fi après le chargement de la page : l'essai continue de fonctionner. C'est la preuve la plus simple qu'aucune donnée ne sort.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <div class="step">Étape 1</div>
+    <h2>Votre fichier d'annonces</h2>
+    <p class="hint">CSV, Excel (.xlsx, .xls). Il faut au minimum une colonne de référence et une colonne de prix.
+       Les en-têtes en français, anglais ou arabe sont reconnus (référence, ref, prix, price, quartier, surface, chambres, ville…).</p>
+    <div class="drop" id="drop">
+      <strong>Glissez votre fichier ici</strong>
+      <small>ou choisissez-le sur votre disque</small>
+      <div class="row" style="justify-content:center">
+        <button class="primary" id="pick">Choisir un fichier</button>
+        <button class="ghost" id="sample">Utiliser 6 annonces d'exemple</button>
+      </div>
+      <input type="file" id="file" accept=".csv,.xlsx,.xls,.xlsm,.tsv,.txt" class="hidden">
+    </div>
+    <div class="report" id="report" aria-live="polite"></div>
+  </div>
+
+  <div class="panel hidden" id="askPanel">
+    <div class="step">Étape 2</div>
+    <h2>Posez une question</h2>
+    <p class="hint">Le réceptionniste répond uniquement à partir des lignes chargées. Il refuse le reste.</p>
+    <div class="facts" id="facts"></div>
+    <div style="margin:16px 0 0">
+      <label class="field" for="agency">Nom de votre agence (facultatif, pour la phrase d'accueil)</label>
+      <input type="text" id="agency" class="plain" placeholder="votre agence" value="">
+    </div>
+    <div class="thread" id="thread"></div>
+    <form class="ask" id="askForm">
+      <input type="text" id="question" placeholder="Ex : un appartement 2 chambres à Guéliz sous 1,5 million" autocomplete="off">
+      <button class="primary" type="submit">Envoyer</button>
+    </form>
+    <div class="examples" id="examples"></div>
+  </div>
+
+  <footer>
+    <p><b>lixua</b> — même moteur de réponse que le produit, exécuté ici dans votre navigateur.
+       Page d'essai : rien n'est envoyé, rien n'est conservé. <a href="index.html">Le produit</a> ·
+       <a href="demo.html">La démo publique</a></p>
+    <p class="small">Les 6 annonces d'exemple sont fictives et servent uniquement à montrer le fonctionnement.
+       Vos propres fichiers restent sur votre machine.</p>
+  </footer>
+</div>
+
+<script src="xlsx.full.min.js"></script>
+<!-- constantes et moteur repris du produit, inline pour que la page tienne en un seul fichier -->
+<script>
+/* lixua — chaines et listes de mots reprises du service Python.
+ * Fichier GENERE par tests/gen_constants.py : ne pas editer a la main.
+ * Source : app/answer.py + app/retrieval.py + app/ingest.py.
+ */
+(function (root, data) {
+  if (typeof module === "object" && module.exports) { module.exports = data; }
+  if (root) { root.LixuaConstants = data; }
+})(typeof globalThis !== "undefined" ? globalThis : this, {
+ "ALIASES": {
+  "area_m2": [
+   "area",
+   "area_m2",
+   "surface",
+   "surface_m2",
+   "m2",
+   "superficie",
+   "المساحة",
+   "مساحة"
+  ],
+  "city": [
+   "city",
+   "ville",
+   "commune",
+   "المدينة"
+  ],
+  "currency": [
+   "currency",
+   "devise",
+   "monnaie",
+   "العملة"
+  ],
+  "district": [
+   "district",
+   "quartier",
+   "secteur",
+   "zone",
+   "الحي",
+   "المنطقة"
+  ],
+  "price": [
+   "price",
+   "prix",
+   "montant",
+   "tarif",
+   "السعر",
+   "الثمن"
+  ],
+  "ref": [
+   "ref",
+   "reference",
+   "référence",
+   "reference_bien",
+   "code",
+   "id",
+   "المرجع",
+   "الرمز"
+  ],
+  "rooms": [
+   "rooms",
+   "chambres",
+   "pieces",
+   "pièces",
+   "nb_chambres",
+   "الغرف"
+  ],
+  "status": [
+   "status",
+   "statut",
+   "etat",
+   "état",
+   "disponibilite",
+   "الحالة"
+  ],
+  "title": [
+   "title",
+   "titre",
+   "nom",
+   "designation",
+   "désignation",
+   "libelle",
+   "libellé",
+   "العنوان",
+   "الاسم"
+  ],
+  "transaction": [
+   "transaction",
+   "vente_location",
+   "nature",
+   "offre",
+   "type_offre",
+   "النوع",
+   "بيع_أو_كراء"
+  ],
+  "type": [
+   "type",
+   "type_bien",
+   "categorie",
+   "catégorie",
+   "typologie",
+   "الصنف",
+   "نوع_العقار"
+  ],
+  "url": [
+   "url",
+   "lien",
+   "link",
+   "annonce",
+   "الرابط"
+  ]
+ },
+ "CITY_HINTS": [
+  "marrakech",
+  "casablanca",
+  "rabat",
+  "tanger",
+  "agadir",
+  "fes",
+  "meknes",
+  "essaouira",
+  "paris",
+  "lyon",
+  "marseille",
+  "bordeaux",
+  "bruxelles",
+  "geneve",
+  "dubai",
+  "abou dabi",
+  "londres",
+  "london",
+  "madrid",
+  "barcelone",
+  "الدار البيضاء",
+  "الرباط",
+  "مراكش",
+  "طنجة",
+  "أكادير",
+  "دبي",
+  "باريس"
+ ],
+ "CONTACT_WORDS": [
+  "telephone",
+  "numero",
+  "contact",
+  "email",
+  "mail",
+  "adresse",
+  "هاتف",
+  "رقم",
+  "بريد",
+  "العنوان"
+ ],
+ "FIELD_WORDS": {
+  "area": [
+   "surface",
+   "superficie",
+   "m2",
+   "metres carres",
+   "مساحة"
+  ],
+  "price": [
+   "prix",
+   "combien",
+   "tarif",
+   "cout",
+   "price",
+   "cost",
+   "سعر",
+   "ثمن",
+   "كم"
+  ],
+  "rooms": [
+   "chambres",
+   "pieces",
+   "bedrooms",
+   "rooms",
+   "غرف",
+   "غرفة"
+  ],
+  "status": [
+   "disponible",
+   "disponibilite",
+   "statut",
+   "statut",
+   "available",
+   "status",
+   "متاح",
+   "الحالة"
+  ]
+ },
+ "GREETINGS": [
+  "bonjour",
+  "bonsoir",
+  "salut",
+  "hello",
+  "hi",
+  "hey",
+  "salam",
+  "salaam",
+  "مرحبا",
+  "السلام",
+  "اهلا",
+  "hola",
+  "buenos"
+ ],
+ "HOURS_WORDS": [
+  "horaire",
+  "ouvert",
+  "ouverture",
+  "open",
+  "hours",
+  "ساعات",
+  "مفتوح",
+  "توقيت"
+ ],
+ "HUMAN_WORDS": [
+  "humain",
+  "conseiller",
+  "agent",
+  "appeler",
+  "telephone",
+  "parler a quelqu un",
+  "human",
+  "advisor",
+  "call me",
+  "speak to",
+  "موظف",
+  "مستشار",
+  "اتصل",
+  "شخص"
+ ],
+ "LABELS": {
+  "area": {
+   "ar": "المساحة",
+   "en": "surface",
+   "es": "superficie",
+   "fr": "surface"
+  },
+  "price": {
+   "ar": "السعر",
+   "en": "price",
+   "es": "precio",
+   "fr": "prix"
+  },
+  "rooms": {
+   "ar": "الغرف",
+   "en": "bedrooms",
+   "es": "habitaciones",
+   "fr": "chambres"
+  },
+  "status": {
+   "ar": "الحالة",
+   "en": "status",
+   "es": "estado",
+   "fr": "statut"
+  }
+ },
+ "OUT_OF_SCOPE": [
+  "impot",
+  "impots",
+  "fiscal",
+  "fiscale",
+  "notaire",
+  "juridique",
+  "avocat",
+  "heritage",
+  "succession",
+  "credit",
+  "hypotheque",
+  "taux",
+  "banque",
+  "pret",
+  "assurance",
+  "visa",
+  "titre de sejour",
+  "tax",
+  "legal",
+  "lawyer",
+  "mortgage",
+  "inheritance",
+  "loan",
+  "insurance",
+  "ضريبة",
+  "قانوني",
+  "محامي",
+  "قرض",
+  "بنك",
+  "تأمين",
+  "ميراث",
+  "فيزا"
+ ],
+ "S": {
+  "above_budget": {
+   "ar": "لا يوجد في إعلاناتنا ما يدخل في هذه الميزانية. الأرخص هو [{ref}] بـ {price}. لن أذكر لك سعرًا غير موجود في قائمتنا.",
+   "en": "Nothing in our listings fits that budget. The cheapest is [{ref}] at {price}. I will not quote you a price that is not in our stock.",
+   "es": "Nada en nuestros anuncios entra en ese presupuesto. El más barato es [{ref}] a {price}. No le doy un precio que no está en nuestro stock.",
+   "fr": "Rien dans nos annonces ne rentre dans ce budget. La moins chère est [{ref}] à {price}. Je ne vous annonce pas un prix qui n'existe pas dans notre stock."
+  },
+  "ask_contact": {
+   "ar": "لكي يتصل بك أحد المستشارين، أعطني اسمك ورقم هاتفك.",
+   "en": "For an advisor to call you back, may I have your name and a phone number?",
+   "es": "Para que un asesor le llame, ¿me deja su nombre y un teléfono?",
+   "fr": "Pour qu'un conseiller vous rappelle, laissez-moi votre nom et un numéro."
+  },
+  "contact": {
+   "ar": "يمكنك الاتصال بنا على {phone} أو {email}.",
+   "en": "You can reach us on {phone} or {email}.",
+   "es": "Puede contactarnos en {phone} o {email}.",
+   "fr": "Vous pouvez nous joindre au {phone} ou à {email}."
+  },
+  "field_line": {
+   "ar": "العقار [{ref}] {title} — {label}: {value}.",
+   "en": "Listing [{ref}] {title} — {label}: {value}.",
+   "es": "Anuncio [{ref}] {title} — {label}: {value}.",
+   "fr": "Annonce [{ref}] {title} — {label} : {value}."
+  },
+  "found": {
+   "ar": "هذا ما لدينا في قائمة عقاراتنا:",
+   "en": "Here is what we have on file:",
+   "es": "Esto es lo que tenemos registrado:",
+   "fr": "Voici ce que contient notre stock :"
+  },
+  "greeting": {
+   "ar": "مرحبًا، أنا مستقبل {office}. أجيب من إعلانات مكتبنا فقط. ما الذي تبحث عنه؟",
+   "en": "Hello, this is the {office} receptionist. I answer from our own listings. What are you looking for?",
+   "es": "Hola, soy el recepcionista de {office}. Respondo a partir de nuestros anuncios. ¿Qué busca?",
+   "fr": "Bonjour, je suis le réceptionniste de {office}. Je réponds à partir de nos annonces. Que cherchez-vous ?"
+  },
+  "handoff": {
+   "ar": "أحوّلك إلى أحد المستشارين.",
+   "en": "I am connecting you with an advisor.",
+   "es": "Le paso con un asesor.",
+   "fr": "Je vous mets en relation avec un conseiller."
+  },
+  "hours": {
+   "ar": "أوقات عملنا: {hours}.",
+   "en": "Our hours: {hours}.",
+   "es": "Nuestro horario: {hours}.",
+   "fr": "Nos horaires : {hours}."
+  },
+  "listing_gap": {
+   "ar": "غير مسجل",
+   "en": "not recorded",
+   "es": "sin dato",
+   "fr": "non renseigné"
+  },
+  "no_match": {
+   "ar": "لا يوجد في إعلاناتنا ما يطابق هذا الطلب، ولا أريد أن أعطيك معلومة غير موجودة في بياناتنا.",
+   "en": "Nothing in our listings matches that request. I would rather not give you an invented answer.",
+   "es": "No hay nada en nuestros anuncios que coincida. Prefiero no darle una respuesta inventada.",
+   "fr": "Je n'ai rien dans nos annonces qui corresponde à cette demande. Je ne veux pas vous donner une information inventée."
+  },
+  "no_match_ask": {
+   "ar": "يمكنني تحويل طلبك إلى مستشار، أو توسيع البحث (الميزانية، الحي، النوع).",
+   "en": "I can pass this to an advisor, or we can widen the search (budget, area, type).",
+   "es": "Puedo pasarlo a un asesor o ampliar la búsqueda (presupuesto, zona, tipo).",
+   "fr": "Je peux transmettre votre demande à un conseiller, ou élargir la recherche (budget, quartier, type)."
+  },
+  "no_match_city": {
+   "ar": "أغطي {city} فقط: لا توجد لدي إعلانات خارج هذه المنطقة، ولن أوجهك إلى عقار لا أعرفه.",
+   "en": "I only cover {city}: I hold no listings outside that area, and I will not point you at a property I know nothing about.",
+   "es": "Solo cubro {city}: no tengo anuncios fuera de esa zona y no le voy a enviar a un inmueble que no conozco.",
+   "fr": "Je ne couvre que {city} : je n'ai aucune annonce en dehors de cette zone, et je ne veux pas vous orienter vers un bien que je ne connais pas."
+  },
+  "out_of_scope": {
+   "ar": "هذا السؤال خارج ما أستطيع الإجابة عنه: لا أقدّم استشارة قانونية أو ضريبية أو مالية. مستشار في {office} يمكنه مساعدتك.",
+   "en": "That is outside what I can handle: I do not give legal, tax or financial advice. An advisor at {office} can help.",
+   "es": "Eso está fuera de lo que puedo responder: no doy asesoramiento legal, fiscal ni financiero. Un asesor de {office} puede ayudarle.",
+   "fr": "Cette question sort de ce que je peux traiter : je ne donne pas de conseil juridique, fiscal ou financier. Un conseiller de {office} peut vous orienter."
+  },
+  "thanks": {
+   "ar": "على الرحب والسعة. هل من شيء آخر؟",
+   "en": "You are welcome. Anything else?",
+   "es": "Con gusto. ¿Algo más?",
+   "fr": "Avec plaisir. Autre chose ?"
+  },
+  "unknown_field": {
+   "ar": "هذه المعلومة غير مسجلة في بطاقة العقار، ولن أخمّنها.",
+   "en": "That detail is not recorded in our listing, so I will not guess it.",
+   "es": "Ese dato no está registrado en nuestra ficha, no lo voy a inventar.",
+   "fr": "Ce détail n'est pas renseigné dans notre fiche, je ne l'invente pas."
+  },
+  "visit_ack": {
+   "ar": "سجّلت طلب معاينة للعقار {ref} ({when}). المستشار هو من يؤكد الموعد، وليس حجزًا نهائيًا بعد.",
+   "en": "I logged a viewing request for {ref} ({when}). An advisor confirms the slot; it is not a firm booking yet.",
+   "es": "He registrado una solicitud de visita para {ref} ({when}). Un asesor confirma la cita; aún no es una reserva firme.",
+   "fr": "J'ai enregistré une demande de visite pour {ref} ({when}). Le conseiller confirme le créneau, ce n'est pas encore une réservation ferme."
+  }
+ },
+ "THANKS": [
+  "merci",
+  "thanks",
+  "thank you",
+  "شكرا",
+  "شكرًا",
+  "gracias"
+ ],
+ "TIMELINE_WORDS": [
+  "rapidement",
+  "des que possible",
+  "asap",
+  "ce mois",
+  "cette semaine",
+  "cette annee",
+  "cet ete",
+  "soon",
+  "this month",
+  "this week",
+  "this year",
+  "قريبا",
+  "هذا الشهر",
+  "هذا الأسبوع",
+  "هذه السنة",
+  "2027",
+  "2026",
+  "urgent"
+ ],
+ "TXN_WORDS": {
+  "location": [
+   "location",
+   "louer",
+   "loyer",
+   "rent",
+   "rental",
+   "إيجار",
+   "كراء",
+   "للكراء"
+  ],
+  "vente": [
+   "vente",
+   "acheter",
+   "achat",
+   "buy",
+   "purchase",
+   "sale",
+   "شراء",
+   "بيع",
+   "للبيع"
+  ]
+ },
+ "TX_MAP": {
+  "buy": "vente",
+  "location": "location",
+  "louer": "location",
+  "rent": "location",
+  "sale": "vente",
+  "vente": "vente",
+  "إيجار": "location",
+  "بيع": "vente",
+  "شراء": "vente",
+  "كراء": "location"
+ },
+ "TYPE_MAP": {
+  "apartment": "appartement",
+  "appart": "appartement",
+  "appartement": "appartement",
+  "flat": "appartement",
+  "house": "maison",
+  "local": "local",
+  "maison": "maison",
+  "office": "bureau",
+  "riad": "riad",
+  "studio": "studio",
+  "terrain": "terrain",
+  "villa": "villa",
+  "أرض": "terrain",
+  "بureau": "bureau",
+  "رياض": "riad",
+  "شقة": "appartement",
+  "فيلا": "villa",
+  "مكتب": "bureau",
+  "منزل": "maison"
+ },
+ "TYPE_WORDS": {
+  "appartement": [
+   "appartement",
+   "appartements",
+   "appart",
+   "appt",
+   "flat",
+   "apartment",
+   "شقة",
+   "شقق"
+  ],
+  "bureau": [
+   "bureau",
+   "bureaux",
+   "office",
+   "مكتب"
+  ],
+  "local": [
+   "local commercial",
+   "local",
+   "commerce",
+   "retail",
+   "محل"
+  ],
+  "maison": [
+   "maison",
+   "house",
+   "home",
+   "منزل",
+   "دار"
+  ],
+  "riad": [
+   "riad",
+   "riads",
+   "رياض"
+  ],
+  "studio": [
+   "studio",
+   "studios",
+   "استوديو"
+  ],
+  "terrain": [
+   "terrain",
+   "terrains",
+   "land",
+   "plot",
+   "أرض",
+   "ارض",
+   "بقعة"
+  ],
+  "villa": [
+   "villa",
+   "villas",
+   "فيلا",
+   "فيلات"
+  ]
+ },
+ "VISIT_WORDS": [
+  "visite",
+  "visiter",
+  "rendez",
+  "rdv",
+  "voir l",
+  "voir le",
+  "visit",
+  "viewing",
+  "appointment",
+  "معاينة",
+  "زيارة",
+  "موعد",
+  "نزور"
+ ]
+});
+
+</script>
+<script>
+/* lixua — moteur "essai avec vos annonces".
+ *
+ * Portage fidele des regles du produit (app/ingest.py + app/retrieval.py +
+ * app/answer.py) pour tourner entierement dans le navigateur : aucun envoi,
+ * aucun serveur, aucune donnee qui sort de la page.
+ *
+ * Trois garanties reprises telles quelles du service :
+ *   1. une reponse qui cite un prix, une surface ou un nombre de pieces porte
+ *      la reference de l'annonce d'ou vient le chiffre ;
+ *   2. quand le fichier ne contient pas la reponse, la page le dit et propose un
+ *      humain, elle n'invente jamais ;
+ *   3. un fichier sans colonne de reference ou sans colonne de prix est refuse
+ *      avec le motif, avant toute question.
+ *
+ * Parite verifiee question par question contre le service Python
+ * (tests/parity_essai.js + tests/parity_essai.py).
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) { module.exports = api; }
+  if (root) { root.LixuaEssai = api; }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  /* ---------------------------------------------------------------- texte */
+
+  function norm(text) {
+    if (!text && text !== 0) { return ""; }
+    var t = String(text).normalize("NFD").replace(/\p{Mn}/gu, "");
+    t = t.toLowerCase();
+    t = t.replace(/[^\p{L}\p{N}_\s\u0600-\u06FF]/gu, " ");
+    return t.replace(/\s+/g, " ").trim();
+  }
+
+  var C = (typeof module === "object" && module.exports)
+    ? require("./essai-constants.js")
+    : ((typeof globalThis !== "undefined" && globalThis.LixuaConstants) || null);
+  if (!C) { throw new Error("essai-constants.js doit etre charge avant essai-engine.js"); }
+
+  var TYPE_WORDS = C.TYPE_WORDS;
+  var TXN_WORDS = C.TXN_WORDS;
+  var OUT_OF_SCOPE = C.OUT_OF_SCOPE;
+  var CITY_HINTS = C.CITY_HINTS;
+  var HUMAN_WORDS = C.HUMAN_WORDS;
+
+  function detectLang(text) {
+    if (/[\u0600-\u06FF]/.test(text || "")) { return "ar"; }
+    var t = norm(text);
+    var fr = ["bonjour", "je", "cherche", "combien", "quel", "quelle", "appartement", "maison", "visite",
+      "rendez", "merci", "svp", "s il vous plait", "prix", "chambres", "location", "vente"];
+    var es = ["hola", "busco", "cuanto", "precio", "casa", "piso", "visita", "gracias", "habitaciones"];
+    var en = ["hello", "hi", "looking", "how much", "price", "visit", "viewing", "thanks", "please", "bedroom"];
+    var score = { fr: 0, es: 0, en: 0 };
+    fr.forEach(function (w) { if (t.indexOf(w) !== -1) { score.fr += 1; } });
+    es.forEach(function (w) { if (t.indexOf(w) !== -1) { score.es += 1; } });
+    en.forEach(function (w) { if (t.indexOf(w) !== -1) { score.en += 1; } });
+    var best = "fr", bestScore = 0;
+    ["fr", "es", "en"].forEach(function (k) { if (score[k] > bestScore) { best = k; bestScore = score[k]; } });
+    return bestScore > 0 ? best : "fr";
+  }
+
+  function hasAny(t, words) {
+    for (var i = 0; i < words.length; i++) { if (t.indexOf(words[i]) !== -1) { return true; } }
+    return false;
+  }
+
+  /* --------------------------------------------------------------- budget */
+
+  function amount(token) {
+    var t = String(token).replace(/\u00a0/g, " ").replace(/ /g, "");
+    var mult = 1;
+    if (/million|mio/i.test(t)) { mult = 1000000; }
+    else if (/(?:k\b|mille)/i.test(t)) { mult = 1000; }
+    var num = t.replace(/[^\d.,]/g, "");
+    if (!num) { return null; }
+    var groups = num.split(/[.,]/).filter(function (g) { return g !== ""; });
+    if (!groups.length) { return null; }
+    var value;
+    try {
+      var restThousands = groups.slice(1).every(function (g) { return g.length === 3; });
+      if (groups.length > 1 && restThousands && groups[groups.length - 1].length === 3) {
+        value = parseFloat(groups.join(""));
+      } else if (groups.length === 1) {
+        value = parseFloat(groups[0]);
+      } else {
+        value = parseFloat(groups.slice(0, -1).join("") + "." + groups[groups.length - 1]);
+      }
+    } catch (e) { return null; }
+    if (isNaN(value)) { return null; }
+    return value * mult;
+  }
+
+  function parseBudget(text) {
+    var pre = String(text || "").replace(/(\d)\s*,\s*(\d)/g, "$1.$2");
+    pre = pre.replace(/\b[A-Za-z\u0600-\u06FF]{1,3}\s?-\s?\d{2,5}\b/g, " ");
+    var t = norm(text);
+    var keywords = ["moins de", "max", "maximum", "jusqu a", "budget", "under", "below", "up to",
+      "plus de", "min", "minimum", "over", "above", "اقل من", "حتى", "الى حدود",
+      "اكثر من", "فوق", "ميزانية"];
+    var hasKw = hasAny(t, keywords);
+    var hasCurrency = /mad|dh\b|dirham|eur|euro|€|\$|usd|درهم/i.test(pre);
+    var m = pre.match(/(\d[\d\s.,]*(?:million|mio|k\b|mille)?)/i);
+    if (!m) { return { max: null, min: null, label: null }; }
+    var raw = m[1].trim();
+    var hasScale = /million|mio|k\b|mille/i.test(raw);
+    if (!(hasKw || hasCurrency || hasScale)) { return { max: null, min: null, label: null }; }
+    var value = amount(raw);
+    if (!value) { return { max: null, min: null, label: null }; }
+    if (hasAny(t, ["moins de", "max", "maximum", "jusqu a", "budget", "under", "below", "up to",
+      "اقل من", "حتى", "الى حدود"])) {
+      return { max: value, min: null, label: raw };
+    }
+    if (hasAny(t, ["plus de", "min", "minimum", "over", "above", "اكثر من", "فوق"])) {
+      return { max: null, min: value, label: raw };
+    }
+    return { max: value, min: null, label: raw };
+  }
+
+  function parseRooms(text) {
+    var t = norm(text);
+    var m = t.match(/\b(?:t|f)\s?(\d)\b/);
+    if (m) { return parseInt(m[1], 10); }
+    m = t.match(/(\d)\s*(?:chambres?|pieces?|bedrooms?|beds?|غرف|غرفة)/);
+    if (m) { return parseInt(m[1], 10); }
+    m = t.match(/(?:chambres?|bedrooms?|غرف)\D{0,6}(\d)/);
+    if (m) { return parseInt(m[1], 10); }
+    return null;
+  }
+
+  function parseFilters(text) {
+    var t = norm(text);
+    var filters = { types: [], transaction: null, rooms: null, max_price: null, min_price: null,
+      budget_label: null, places: [] };
+    Object.keys(TYPE_WORDS).forEach(function (key) {
+      if (hasAny(t, TYPE_WORDS[key])) { filters.types.push(key); }
+    });
+    Object.keys(TXN_WORDS).forEach(function (key) {
+      if (hasAny(t, TXN_WORDS[key])) { filters.transaction = key; }
+    });
+    filters.rooms = parseRooms(text);
+    var b = parseBudget(text);
+    filters.max_price = b.max; filters.min_price = b.min; filters.budget_label = b.label;
+    return filters;
+  }
+
+  function placesIn(text, listings) {
+    var t = norm(text);
+    var found = [];
+    listings.forEach(function (row) {
+      ["district", "city"].forEach(function (field) {
+        var value = norm(row[field] || "");
+        if (value && t.indexOf(value) !== -1 && found.indexOf(value) === -1) { found.push(value); }
+      });
+    });
+    return found;
+  }
+
+  function citiesMentioned(text, listings) {
+    var t = norm(text);
+    var stock = {};
+    listings.forEach(function (r) { stock[norm(r.city || "")] = 1; stock[norm(r.district || "")] = 1; });
+    var named = CITY_HINTS.filter(function (c) { return t.indexOf(norm(c)) !== -1; });
+    var outside = named.filter(function (c) { return !stock[norm(c)]; });
+    return { named: named, outside: outside };
+  }
+
+  function scoreRow(row, text, filters, places) {
+    var score = 0, fields = [];
+    var title = norm(row.title || "");
+    var nt = norm(text);
+    var hitTitle = title && title.split(" ").some(function (tok) {
+      return tok.length > 3 && nt.indexOf(tok) !== -1;
+    });
+    if (hitTitle) { score += 2; fields.push("title"); }
+    if (filters.types.length && filters.types.indexOf(row.type || "") !== -1) { score += 2; fields.push("type"); }
+    if (filters.transaction && row.transaction === filters.transaction) { score += 1; fields.push("transaction"); }
+    if (places.length && places.indexOf(norm(row.district || "")) !== -1) { score += 3; fields.push("district"); }
+    if (filters.rooms && row.rooms && Math.abs(parseInt(row.rooms, 10) - filters.rooms) <= 1) {
+      score += 1; fields.push("rooms");
+    }
+    if (filters.max_price && row.price) {
+      if (row.price <= filters.max_price) { score += 2; fields.push("price"); }
+      else { score -= 3; }
+    }
+    return { score: score, fields: fields };
+  }
+
+  function findListingByRef(text, listings) {
+    var t = norm(text);
+    var tFlat = t.replace(/ /g, "");
+    for (var i = 0; i < listings.length; i++) {
+      var ref = norm(listings[i].ref || "");
+      if (ref && (t.indexOf(ref) !== -1 || tFlat.indexOf(ref.replace(/ /g, "")) !== -1)) {
+        return { row: listings[i], fields: ["ref"] };
+      }
+    }
+    return { row: null, fields: [] };
+  }
+
+  function search(text, listings, limit) {
+    limit = limit || 3;
+    var filters = parseFilters(text);
+    var places = placesIn(text, listings);
+    var byRef = findListingByRef(text, listings);
+    if (byRef.row) { return { rows: [byRef.row], fields: byRef.fields, filters: filters }; }
+    var scored = [];
+    listings.forEach(function (row) {
+      var s = scoreRow(row, text, filters, places);
+      if (s.score > 0) { scored.push({ score: s.score, row: row, fields: s.fields }); }
+    });
+    scored.sort(function (a, b) {
+      if (b.score !== a.score) { return b.score - a.score; }
+      return (a.row.id || 0) - (b.row.id || 0);
+    });
+    if (!scored.length) { return { rows: [], fields: [], filters: filters }; }
+    var top = scored[0].score;
+    var kept = scored.filter(function (s) { return s.score >= Math.max(1, top - 1); })
+      .slice(0, limit).map(function (s) { return s.row; });
+    var fieldSet = {};
+    scored.slice(0, limit).forEach(function (s) { s.fields.forEach(function (f) { fieldSet[f] = 1; }); });
+    return { rows: kept, fields: Object.keys(fieldSet).sort(), filters: filters };
+  }
+
+  function roundHalfEven(value) {
+    var floor = Math.floor(value);
+    var diff = value - floor;
+    if (Math.abs(diff - 0.5) < 1e-9) { return floor % 2 === 0 ? floor : floor + 1; }
+    return Math.round(value);
+  }
+
+  function groupThousands(value, sep) {
+    var s = String(Math.abs(value));
+    var out = s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    return (value < 0 ? "-" : "") + out;
+  }
+
+  function fmtPrice(row, lang) {
+    var price = row.price;
+    var currency = String(row.currency || "").toUpperCase();
+    if (price === null || price === undefined || isNaN(price)) { return null; }
+    var value = roundHalfEven(price);
+    var s = (lang === "en") ? groupThousands(value, ",") : groupThousands(value, " ");
+    var suffix = "";
+    if (row.transaction === "location") {
+      suffix = ({ fr: " /mois", en: " /month", ar: " /شهر", es: " /mes" })[lang] || " /month";
+    }
+    return (s + " " + currency + suffix).trim();
+  }
+
+  /* --------------------------------------------------------------- reponses */
+
+  var S = C.S;
+
+  var FIELD_WORDS = C.FIELD_WORDS;
+  var LABELS = C.LABELS;
+
+  function t(lang, key, kw) {
+    var tpl = S[key][lang] || S[key].en;
+    return tpl.replace(/\{(\w+)\}/g, function (m, name) {
+      return (kw && kw[name] !== undefined && kw[name] !== null) ? String(kw[name]) : m;
+    });
+  }
+
+  function askedField(text) {
+    var n = norm(text);
+    var keys = Object.keys(FIELD_WORDS);
+    for (var i = 0; i < keys.length; i++) {
+      if (hasAny(n, FIELD_WORDS[keys[i]])) { return keys[i]; }
+    }
+    return null;
+  }
+
+  function fieldValue(row, field, lang) {
+    var gap = S.listing_gap[lang];
+    if (field === "area") { return row.area_m2 ? Math.trunc(row.area_m2) + " m2" : null; }
+    if (field === "price") {
+      var value = fmtPrice(row, lang);
+      return (value && lang === "ar") ? ("\u2066" + value + "\u2069") : value;
+    }
+    if (field === "rooms") { return row.rooms ? String(row.rooms) : null; }
+    if (field === "status") { return row.status || null; }
+    return gap;
+  }
+
+  var GREETINGS = C.GREETINGS;
+  var THANKS = C.THANKS;
+  var VISIT_WORDS = C.VISIT_WORDS;
+  var HOURS_WORDS = C.HOURS_WORDS;
+  var CONTACT_WORDS = C.CONTACT_WORDS;
+  var TIMELINE_WORDS = C.TIMELINE_WORDS;
+
+  var PHONE_RE = /(\+?\d[\d\s().\-]{7,}\d)/;
+  var EMAIL_RE = /[\w.\-+]+@[\w\-]+\.[\w.\-]+/;
+  var NAME_PATTERNS = [
+    /(?:je m'appelle|je suis|mon nom est|c'est)\s+([A-ZÉÈÀÂÎÔÛÇ][\p{L}\p{N}_'\u2019\-]+(?:\s+[A-ZÉÈÀÂÎÔÛÇ][\p{L}\p{N}_'\u2019\-]+)?)/iu,
+    /(?:my name is|i am|this is)\s+([A-Z][\p{L}\p{N}_'\u2019\-]+(?:\s+[A-Z][\p{L}\p{N}_'\u2019\-]+)?)/iu,
+    /اسمي\s+([\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)?)/
+  ];
+  var TIMELINE_WORDS = ["rapidement", "des que possible", "asap", "ce mois", "cette semaine", "cette annee", "cet ete",
+    "soon", "this month", "this week", "this year", "قريبا", "هذا الشهر", "هذا الأسبوع", "هذه السنة",
+    "2027", "2026", "urgent"];
+
+  function classify(text) {
+    var n = norm(text);
+    var words = n ? n.split(" ") : [];
+    if (hasAny(n, OUT_OF_SCOPE)) { return "out_of_scope"; }
+    if (hasAny(n, HUMAN_WORDS)) { return "human"; }
+    if (hasAny(n, VISIT_WORDS)) { return "visit"; }
+    if (hasAny(n, HOURS_WORDS)) { return "hours"; }
+    if (hasAny(n, CONTACT_WORDS) && words.length <= 6) { return "contact"; }
+    if (hasAny(n, THANKS) && words.length <= 4) { return "thanks"; }
+    if (words.length <= 4 && hasAny(n, GREETINGS)) { return "greeting"; }
+    return "search";
+  }
+
+  function extractLeadFields(text, filters, places) {
+    var data = {};
+    var m = PHONE_RE.exec(text || "");
+    if (m && m[1].replace(/\D/g, "").length >= 9) { data.phone = m[1].trim(); }
+    m = EMAIL_RE.exec(text || "");
+    if (m) { data.email = m[0]; }
+    for (var i = 0; i < NAME_PATTERNS.length; i++) {
+      m = NAME_PATTERNS[i].exec(text || "");
+      if (m) { data.name = m[1].trim(); break; }
+    }
+    if (filters.budget_label) { data.budget = filters.budget_label; }
+    var n = norm(text);
+    for (var j = 0; j < TIMELINE_WORDS.length; j++) {
+      if (n.indexOf(TIMELINE_WORDS[j]) !== -1) { data.timeline = TIMELINE_WORDS[j]; break; }
+    }
+    if (places.length) { data.area = places[0]; }
+    if (filters.types.length) { data.type = filters.types[0]; }
+    return data;
+  }
+
+  function describe(row, lang) {
+    var gap = S.listing_gap[lang];
+    var parts = [];
+    parts.push("[" + row.ref + "] " + (row.title || gap));
+    var meta = [];
+    if (row.type) { meta.push(row.type); }
+    if (row.transaction) { meta.push(row.transaction); }
+    if (row.district) { meta.push(row.district); }
+    if (row.city && norm(row.city) !== norm(row.district || "")) { meta.push(row.city); }
+    if (row.rooms) { meta.push(row.rooms + " " + ({ fr: "ch.", en: "br", ar: "غرف", es: "hab." })[lang]); }
+    if (row.area_m2) { meta.push(Math.trunc(row.area_m2) + " m2"); }
+    if (meta.length) { parts.push("(" + meta.join(", ") + ")"); }
+    var price = fmtPrice(row, lang);
+    if (price && lang === "ar") { price = "\u2066" + price + "\u2069"; }
+    parts.push(price ? price : gap);
+    if (row.status) { parts.push("- " + row.status); }
+    return parts.join(" ");
+  }
+
+  /* respond : meme enchainement que app/answer.py respond(), sans base de donnees.
+   * office = {name, city, hours, phone, email} ; listings = lignes deja validees. */
+  function respond(listings, office, text) {
+    office = office || {};
+    var lang = detectLang(text);
+    var intent = classify(text);
+    var filters = parseFilters(text);
+    var places = placesIn(text, listings);
+    var found = search(text, listings);
+    var rows = found.rows, fields = found.fields;
+    filters = found.filters;
+    var lead = extractLeadFields(text, filters, places);
+    var sources = [];
+    var refused = 0, handoff = false, reply;
+
+    function gapText() { return S.listing_gap[lang]; }
+
+    if (intent === "out_of_scope") {
+      reply = t(lang, "out_of_scope", { office: office.name }); refused = 1; handoff = true; rows = [];
+    } else if (intent === "greeting") {
+      reply = t(lang, "greeting", { office: office.name || gapText() }); rows = [];
+    } else if (intent === "thanks") {
+      reply = t(lang, "thanks"); rows = [];
+    } else if (intent === "hours") {
+      reply = t(lang, "hours", { hours: office.hours || gapText() });
+      refused = office.hours ? 0 : 1;
+    } else if (intent === "contact") {
+      if (office.phone || office.email) {
+        reply = t(lang, "contact", { phone: office.phone || gapText(), email: office.email || gapText() });
+      } else {
+        reply = t(lang, "unknown_field"); refused = 1;
+      }
+    } else if (intent === "human") {
+      reply = t(lang, "handoff");
+      if (!(lead.phone || lead.email)) { reply += " " + t(lang, "ask_contact"); }
+      handoff = true; rows = [];
+    } else if (intent === "visit") {
+      var ref = rows.length ? rows[0].ref : null;
+      var when = lead.timeline || (lang === "fr" ? "à confirmer" : "to confirm");
+      if (ref) {
+        reply = t(lang, "visit_ack", { ref: ref, when: when });
+        if (!(lead.phone || lead.email)) { reply += " " + t(lang, "ask_contact"); }
+      } else {
+        reply = t(lang, "no_match") + " " + t(lang, "ask_contact"); refused = 1;
+      }
+    } else {
+      var cities = citiesMentioned(text, listings);
+      var budgetTooLow = !!(filters.max_price && rows.length &&
+        rows.every(function (r) { return (r.price || 0) > filters.max_price; }));
+      if (budgetTooLow) {
+        var cheapest = rows.reduce(function (a, b) { return ((a.price || 0) <= (b.price || 0)) ? a : b; });
+        sources.push({ id: cheapest.id, ref: cheapest.ref, fields: ["price"] });
+        reply = t(lang, "above_budget", { ref: cheapest.ref, price: fmtPrice(cheapest, lang) });
+        reply += "\n" + t(lang, "no_match_ask");
+        refused = 1; handoff = true;
+      } else if (cities.outside.length && !places.length) {
+        reply = t(lang, "no_match_city", { city: office.city || gapText() });
+        reply += " " + t(lang, "no_match_ask");
+        refused = 1; handoff = true;
+      } else if (rows.length) {
+        var field = askedField(text);
+        if (field && rows.length === 1) {
+          var row = rows[0];
+          var value = fieldValue(row, field, lang);
+          sources.push({ id: row.id, ref: row.ref, fields: [field] });
+          reply = t(lang, "field_line", { ref: row.ref, title: row.title || "", label: LABELS[field][lang],
+            value: value || gapText() });
+          refused = value ? 0 : 1;
+        } else {
+          var lines = [t(lang, "found")];
+          rows.forEach(function (r) {
+            lines.push("- " + describe(r, lang));
+            sources.push({ id: r.id, ref: r.ref, fields: (fields.length ? fields : ["title"]) });
+          });
+          reply = lines.join("\n");
+          if (lead.phone || lead.email) { reply += "\n" + t(lang, "thanks"); }
+        }
+      } else {
+        reply = t(lang, "no_match") + " " + t(lang, "no_match_ask");
+        refused = 1; handoff = true;
+      }
+    }
+
+    return { reply: reply, lang: lang, intent: intent, refused: !!refused, handoff: !!handoff,
+      sources: sources, lead: lead };
+  }
+
+  /* ---------------------------------------------------------------- entree */
+
+  var ALIASES = C.ALIASES;
+  var TX_MAP = C.TX_MAP;
+  var TYPE_MAP = C.TYPE_MAP;
+
+  function normKey(k) {
+    return String(k === null || k === undefined ? "" : k).trim().toLowerCase().replace(/[\s\-]+/g, "_");
+  }
+
+  function mapHeader(header) {
+    var mapping = {};
+    header.forEach(function (raw) {
+      var key = normKey(raw);
+      var fields = Object.keys(ALIASES);
+      for (var i = 0; i < fields.length; i++) {
+        if (ALIASES[fields[i]].indexOf(key) !== -1) { mapping[raw] = fields[i]; break; }
+      }
+    });
+    return mapping;
+  }
+
+  function numberOf(value) {
+    if (value === null || value === undefined || String(value).trim() === "") { return null; }
+    var t = String(value).replace(/\u00a0/g, " ").replace(/ /g, "").replace(/€/g, "").replace(/\$/g, "");
+    t = t.replace(/MAD/g, "").replace(/DH/g, "").replace(/dh/g, "").replace(/EUR/g, "");
+    t = t.replace(/,/g, ".");
+    var m = t.match(/-?\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  function textOf(value) {
+    if (value === null || value === undefined) { return null; }
+    var v = String(value).trim();
+    return v || null;
+  }
+
+  /* Construit les annonces exploitables + la liste des lignes refusees, avec le
+   * motif. Memes regles que app/ingest.py : sans reference ou sans prix lisible,
+   * la ligne est ecartee, jamais devinee. */
+  function buildListings(rows, mapping) {
+    var listings = [], skipped = [], seen = {};
+    var id = 0;
+    rows.forEach(function (raw, index) {
+      var line = index + 2;                       // comme le service : l'en-tete est la ligne 1
+      var data = {};
+      Object.keys(mapping).forEach(function (col) { data[mapping[col]] = raw[col]; });
+      var ref = textOf(data.ref);
+      if (!ref) { skipped.push("ligne " + line + " : pas de reference — ignoree"); return; }
+      var price = numberOf(data.price);
+      if (price === null || price <= 0) {
+        skipped.push("ligne " + line + " (" + ref + ") : prix absent ou illisible — ignoree"); return;
+      }
+      var tx = String(data.transaction || "").trim().toLowerCase();
+      tx = TX_MAP[tx] || tx || null;
+      var typ = String(data.type || "").trim().toLowerCase();
+      typ = TYPE_MAP[typ] || typ || null;
+      var rooms = numberOf(data.rooms);
+      var area = numberOf(data.area_m2);
+      var row = {
+        ref: ref,
+        title: textOf(data.title),
+        transaction: tx,
+        type: typ,
+        city: textOf(data.city),
+        district: textOf(data.district),
+        price: price,
+        currency: (textOf(data.currency) || "MAD").toUpperCase(),
+        area_m2: area,
+        rooms: rooms ? Math.trunc(rooms) : null,
+        status: textOf(data.status),
+        url: textOf(data.url)
+      };
+      if (seen[ref]) { row.id = seen[ref]; }        // meme reference : la derniere ligne gagne
+      else { id += 1; row.id = id; seen[ref] = id; }
+      listings.push(row);
+    });
+    // une reference revue remplace la precedente, comme l'upsert du service
+    var byId = {};
+    listings.forEach(function (r) { byId[r.id] = r; });
+    var unique = Object.keys(byId).map(function (k) { return byId[k]; })
+      .sort(function (a, b) { return a.id - b.id; });
+    return { listings: unique, skipped: skipped };
+  }
+
+  function missingColumns(mapping) {
+    var mapped = Object.keys(mapping).map(function (k) { return mapping[k]; });
+    return ["ref", "price"].filter(function (f) { return mapped.indexOf(f) === -1; });
+  }
+
+  var FIELD_LABELS = { ref: "référence", price: "prix" };
+
+  function ingest(header, rows) {
+    var result = { ok: false, error: null, reason: null, listings: [], skipped: [], columnsSeen: header || [],
+      columnsUsed: [], imported: 0 };
+    if (!header || !header.length) {
+      result.error = "no_header";
+      result.reason = "Aucune ligne d'en-tête lisible : je ne peux pas savoir quelle colonne contient la référence ou le prix. Rien n'a été chargé.";
+      return result;
+    }
+    if (!rows || !rows.length) {
+      result.error = "no_rows";
+      result.reason = "Le fichier n'a que des en-têtes et aucune annonce. Rien à interroger.";
+      return result;
+    }
+    var mapping = mapHeader(header);
+    result.columnsUsed = Object.keys(mapping).map(function (k) { return mapping[k]; }).sort();
+    var missing = missingColumns(mapping);
+    if (missing.length) {
+      result.error = "missing_columns";
+      result.reason = "Colonne " + missing.map(function (f) { return FIELD_LABELS[f]; }).join(" et ") +
+        " introuvable. Sans elle, je ne peux pas répondre sans inventer, donc je m'arrête. " +
+        "Colonnes lues : " + header.filter(function (h) { return String(h).trim() !== ""; }).join(", ") + ".";
+      return result;
+    }
+    var built = buildListings(rows, mapping);
+    result.skipped = built.skipped;
+    if (!built.listings.length) {
+      result.error = "no_usable_rows";
+      result.reason = "Aucune ligne exploitable : " +
+        (built.skipped.length ? built.skipped.length + " ligne(s) sans référence ou sans prix lisible." :
+          "le fichier ne contient aucune donnée sous les en-têtes.") +
+        " Je ne remplis pas les trous à votre place.";
+      return result;
+    }
+    result.ok = true;
+    result.listings = built.listings;
+    result.imported = built.listings.length;
+    return result;
+  }
+
+  /* ------------------------------------------------------------- CSV / XLSX */
+
+  function stripBom(text) {
+    return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  }
+
+  function sniffDelimiter(text) {
+    var head = text.split(/\r?\n/).slice(0, 12).join("\n");
+    var best = ",", bestScore = -1;
+    [",", ";", "\t", "|"].forEach(function (d) {
+      var counts = [], current = 0, inQuotes = false;
+      for (var i = 0; i < head.length; i++) {
+        var ch = head[i];
+        if (ch === '"') { inQuotes = !inQuotes; continue; }
+        if (inQuotes) { continue; }
+        if (ch === d) { current += 1; }
+        if (ch === "\n") { counts.push(current); current = 0; }
+      }
+      counts.push(current);
+      var nonZero = counts.filter(function (c) { return c > 0; });
+      if (!nonZero.length) { return; }
+      var first = counts[0];
+      var consistent = counts.filter(function (c) { return c === first; }).length / counts.length;
+      var score = first * consistent * (nonZero.length ? 1 : 0);
+      if (first > 0 && score > bestScore) { best = d; bestScore = score; }
+    });
+    return best;
+  }
+
+  function parseDelimited(text, delimiter) {
+    var rows = [], row = [], field = "", inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 1; }
+          else { inQuotes = false; }
+        } else { field += ch; }
+        continue;
+      }
+      if (ch === '"') { inQuotes = true; continue; }
+      if (ch === delimiter) { row.push(field); field = ""; continue; }
+      if (ch === "\r") { continue; }
+      if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; continue; }
+      field += ch;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+  }
+
+  function rowsFromMatrix(matrix) {
+    if (!matrix.length) { return { header: [], rows: [] }; }
+    var header = matrix[0].map(function (c) { return c === null || c === undefined ? "" : String(c); });
+    var rows = [];
+    matrix.slice(1).forEach(function (values) {
+      var obj = {};
+      header.forEach(function (name, i) {
+        obj[name] = (i < values.length ? values[i] : null);
+      });
+      rows.push(obj);
+    });
+    return { header: header, rows: rows };
+  }
+
+  function ingestCsv(text) {
+    var clean = stripBom(String(text || ""));
+    if (!clean.trim()) {
+      return ingest([], []);
+    }
+    var delimiter = sniffDelimiter(clean);
+    var matrix = parseDelimited(clean, delimiter);
+    var parsed = rowsFromMatrix(matrix);
+    var out = ingest(parsed.header, parsed.rows);
+    out.delimiter = delimiter;
+    return out;
+  }
+
+  /* XLSX : une feuille, la premiere du classeur (comme le service). */
+  function ingestWorkbook(workbook) {
+    if (!workbook || !workbook.SheetNames || !workbook.SheetNames.length) {
+      var empty = ingest([], []);
+      empty.reason = "Le classeur ne contient aucune feuille lisible.";
+      return empty;
+    }
+    var name = workbook.SheetNames[0];
+    var sheet = workbook.Sheets[name];
+    var XLSX = (typeof globalThis !== "undefined" ? globalThis.XLSX : null);
+    if (!XLSX) {
+      var noLib = ingest([], []);
+      noLib.reason = "Lecture Excel indisponible dans cette page.";
+      return noLib;
+    }
+    var matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null, blankrows: false });
+    var parsed = rowsFromMatrix(matrix);
+    var out = ingest(parsed.header, parsed.rows);
+    out.sheet = name;
+    out.sheetCount = workbook.SheetNames.length;
+    if (!matrix.length) {
+      out.error = "empty_sheet";
+      out.reason = "La première feuille du classeur (« " + name + " ») est vide. Le classeur en contient " +
+        workbook.SheetNames.length + " : " + workbook.SheetNames.join(", ") +
+        ". Je lis la première, comme le produit : mettez vos annonces en première feuille et rechargez.";
+    }
+    return out;
+  }
+
+  function ingestFile(name, buffer, workbookFactory) {
+    var lower = String(name || "").toLowerCase();
+    if (/\.(xlsx|xlsm|xlsb|xls|ods)$/.test(lower)) {
+      if (!workbookFactory) {
+        var r = ingest([], []);
+        r.reason = "Lecture Excel indisponible dans cette page.";
+        return r;
+      }
+      var wb;
+      try {
+        wb = workbookFactory(buffer);
+      } catch (e) {
+        var bad = ingest([], []);
+        bad.error = "unreadable_workbook";
+        bad.reason = "Ce fichier Excel ne s'ouvre pas (fichier protégé, corrompu ou format non reconnu). Rien n'a été chargé.";
+        return bad;
+      }
+      return ingestWorkbook(wb);
+    }
+    var text;
+    try {
+      text = new TextDecoder("utf-8").decode(buffer);
+    } catch (e) {
+      text = String(buffer);
+    }
+    return ingestCsv(text);
+  }
+
+  /* Ville de l'agence : la plus fréquente du fichier. Sert uniquement à la
+   * phrase « je ne couvre que X » quand la question nomme une autre ville. */
+  function dominantCity(listings) {
+    var counts = {};
+    listings.forEach(function (r) {
+      var c = textOf(r.city);
+      if (c) { counts[c] = (counts[c] || 0) + 1; }
+    });
+    var best = null, bestCount = 0;
+    Object.keys(counts).forEach(function (c) { if (counts[c] > bestCount) { best = c; bestCount = counts[c]; } });
+    return best;
+  }
+
+  return {
+    norm: norm,
+    detectLang: detectLang,
+    parseFilters: parseFilters,
+    parseBudget: parseBudget,
+    parseRooms: parseRooms,
+    search: search,
+    respond: respond,
+    describe: describe,
+    fmtPrice: fmtPrice,
+    classify: classify,
+    mapHeader: mapHeader,
+    numberOf: numberOf,
+    buildListings: buildListings,
+    ingest: ingest,
+    ingestCsv: ingestCsv,
+    ingestWorkbook: ingestWorkbook,
+    ingestFile: ingestFile,
+    dominantCity: dominantCity,
+    sniffDelimiter: sniffDelimiter,
+    aliases: ALIASES
+  };
+});
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var E = window.LixuaEssai;
+  var MAX_BYTES = 12 * 1024 * 1024;
+  var MAX_ROWS = 20000;
+  var state = { listings: [], office: { name: "", city: null, hours: null, phone: null, email: null }, turns: 0 };
+
+  var SAMPLE_CSV = [
+    "reference;titre;transaction;type;ville;quartier;prix;devise;surface;chambres;statut",
+    "EX-01;Appartement 2 chambres lumineux;vente;appartement;Marrakech;Gueliz;1250000;MAD;78;2;disponible",
+    "EX-02;Villa avec piscine et jardin;vente;villa;Marrakech;Route de l Ourika;3900000;MAD;310;5;disponible",
+    "EX-03;Studio meuble proche plaza;location;studio;Marrakech;Gueliz;4500;MAD;32;1;disponible",
+    "EX-04;Riad renove avec terrasse;vente;riad;Marrakech;Medina;2800000;MAD;145;3;disponible",
+    "EX-05;Appartement 3 chambres vue Atlas;vente;appartement;Marrakech;Agdal;1980000;MAD;112;3;disponible",
+    "EX-06;Local commercial 60 m2;location;local;Marrakech;Hivernage;12000;MAD;60;0;disponible"
+  ].join("\n");
+
+  var els = {
+    drop: document.getElementById("drop"),
+    pick: document.getElementById("pick"),
+    file: document.getElementById("file"),
+    sample: document.getElementById("sample"),
+    report: document.getElementById("report"),
+    askPanel: document.getElementById("askPanel"),
+    facts: document.getElementById("facts"),
+    agency: document.getElementById("agency"),
+    thread: document.getElementById("thread"),
+    form: document.getElementById("askForm"),
+    question: document.getElementById("question"),
+    examples: document.getElementById("examples")
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c];
+    });
+  }
+
+  function refuseBox(title, reason, extra) {
+    return '<div class="refuse"><h3>' + esc(title) + "</h3><p>" + esc(reason) + "</p>" +
+      (extra ? '<p style="margin-top:8px">' + extra + "</p>" : "") + "</div>";
+  }
+
+  function showReport(result, fileName) {
+    var html = "";
+    if (!result.ok) {
+      html += refuseBox("Fichier refusé — " + (fileName || "sans nom"), result.reason || "Raison inconnue.");
+      els.report.innerHTML = html;
+      return;
+    }
+    html += '<p><span class="ok">' + result.imported + " annonce" + (result.imported > 1 ? "s" : "") +
+      " exploitable" + (result.imported > 1 ? "s" : "") + "</span> — " + esc(fileName || "") + "</p>";
+    html += '<p class="small">Colonnes reconnues : <code>' + esc(result.columnsUsed.join(", ")) +
+      "</code>" + (result.sheet ? " · feuille lue : <code>" + esc(result.sheet) + "</code>" +
+      (result.sheetCount > 1 ? " (la première du classeur, comme le produit)" : "") : "") + "</p>";
+    if (result.skipped.length) {
+      html += '<p class="small"><b>' + result.skipped.length + " ligne" + (result.skipped.length > 1 ? "s" : "") +
+        " écartée" + (result.skipped.length > 1 ? "s" : "") + "</b> (sans référence ou sans prix lisible) :</p><ul>";
+      result.skipped.slice(0, 12).forEach(function (s) { html += "<li>" + esc(s) + "</li>"; });
+      if (result.skipped.length > 12) {
+        html += "<li>… et " + (result.skipped.length - 12) + " autre(s)</li>";
+      }
+      html += "</ul>";
+    }
+    els.report.innerHTML = html;
+  }
+
+  function applyResult(result, fileName) {
+    showReport(result, fileName);
+    if (!result.ok) {
+      state.listings = [];
+      els.askPanel.classList.add("hidden");
+      return;
+    }
+    state.listings = result.listings;
+    state.turns = 0;
+    state.office = { name: els.agency.value.trim() || "votre agence", city: E.dominantCity(result.listings),
+      hours: null, phone: null, email: null };
+    els.thread.innerHTML = "";
+    var prices = result.listings.map(function (r) { return r.price; });
+    var cities = {};
+    result.listings.forEach(function (r) { if (r.city) { cities[r.city] = (cities[r.city] || 0) + 1; } });
+    els.facts.innerHTML =
+      "<div><b>" + result.listings.length + "</b>annonces chargées</div>" +
+      "<div><b>" + esc(state.office.city || "—") + "</b>ville principale du fichier</div>" +
+      "<div><b>" + esc(E.fmtPrice({ price: Math.min.apply(null, prices), currency: result.listings[0].currency }, "fr")) +
+      "</b>prix le plus bas</div>" +
+      "<div><b>" + esc(E.fmtPrice({ price: Math.max.apply(null, prices), currency: result.listings[0].currency }, "fr")) +
+      "</b>prix le plus haut</div>";
+    els.askPanel.classList.remove("hidden");
+    renderExamples();
+  }
+
+  function renderExamples() {
+    var qs = [];
+    var first = state.listings[0];
+    qs.push("Bonjour");
+    if (state.office.city) { qs.push("Vous avez quoi à " + state.office.city + " ?"); }
+    var withType = state.listings.filter(function (r) { return r.type === "appartement"; })[0];
+    if (withType) { qs.push("Un appartement sous 1 500 000 MAD ?"); }
+    if (first) { qs.push("Quel est le prix de " + first.ref + " ?"); }
+    qs.push("Vous avez quelque chose à Paris ?");
+    qs.push("Quels sont vos frais de notaire ?");
+    qs.push("Quels sont vos horaires ?");
+    qs.push("Je veux visiter " + (first ? first.ref : "un bien") + " samedi");
+    els.examples.innerHTML = qs.map(function (q) {
+      return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + "</button>";
+    }).join("");
+  }
+
+  function addMessage(kind, text, meta) {
+    var div = document.createElement("div");
+    div.className = "msg " + kind;
+    var who = kind === "user" ? "Visiteur" : "lixua";
+    div.innerHTML = '<div class="who">' + who + '</div><div class="body">' + esc(text) + "</div>" +
+      (meta || "");
+    els.thread.appendChild(div);
+    div.scrollIntoView({ block: "nearest" });
+    return div;
+  }
+
+  function ask(text) {
+    if (!state.listings.length) { return; }
+    addMessage("user", text);
+    var res = E.respond(state.listings, state.office, text);
+    var meta = '<div class="meta">';
+    meta += '<span class="chip">' + esc(res.intent) + "</span>";
+    if (res.refused) { meta += '<span class="chip refused">refus</span>'; }
+    if (res.handoff) { meta += '<span class="chip handoff">passage à un humain</span>'; }
+    var seen = {};
+    res.sources.forEach(function (s) {
+      if (seen[s.ref]) { return; }
+      seen[s.ref] = 1;
+      meta += '<span class="chip src">source [' + esc(s.ref) + "]</span>";
+    });
+    meta += "</div>";
+    addMessage("bot", res.reply, meta);
+    state.turns += 1;
+  }
+
+  function readFile(file) {
+    if (!file) { return; }
+    if (file.size > MAX_BYTES) {
+      els.report.innerHTML = refuseBox("Fichier refusé — " + file.name,
+        "Le fichier fait " + (file.size / 1024 / 1024).toFixed(1) + " Mo, au-delà de la limite de 12 Mo de cette page d'essai. " +
+        "Rien n'a été chargé.");
+      els.askPanel.classList.add("hidden");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var buffer = new Uint8Array(reader.result);
+      var factory = null;
+      if (window.XLSX) {
+        factory = function (buf) { return window.XLSX.read(buf, { type: "array" }); };
+      }
+      var result;
+      try {
+        result = E.ingestFile(file.name, buffer, factory);
+      } catch (err) {
+        result = { ok: false, reason: "Ce fichier n'a pas pu être lu (" + (err && err.message ? err.message : "format non reconnu") + "). Rien n'a été chargé." };
+      }
+      if (result.ok && result.listings.length > MAX_ROWS) {
+        result = { ok: false, reason: "Le fichier contient " + result.listings.length + " annonces, au-delà de la limite de " +
+          MAX_ROWS + " de cette page d'essai. Rien n'a été chargé." };
+      }
+      applyResult(result, file.name);
+    };
+    reader.onerror = function () {
+      els.report.innerHTML = refuseBox("Fichier refusé", "La lecture du fichier a échoué sur votre machine. Rien n'a été chargé.");
+      els.askPanel.classList.add("hidden");
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  els.pick.addEventListener("click", function () { els.file.click(); });
+  els.file.addEventListener("change", function (e) { readFile(e.target.files[0]); });
+  els.sample.addEventListener("click", function () {
+    applyResult(E.ingestCsv(SAMPLE_CSV), "6 annonces d'exemple (fictives)");
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    els.drop.addEventListener(ev, function (e) { e.preventDefault(); els.drop.classList.add("over"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    els.drop.addEventListener(ev, function (e) { e.preventDefault(); els.drop.classList.remove("over"); });
+  });
+  els.drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    readFile(f);
+  });
+  els.form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = els.question.value.trim();
+    if (!q) { return; }
+    els.question.value = "";
+    ask(q);
+  });
+  els.examples.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-q]");
+    if (!btn) { return; }
+    ask(btn.getAttribute("data-q"));
+  });
+  els.agency.addEventListener("input", function () {
+    state.office.name = els.agency.value.trim() || "votre agence";
+  });
+
+  // point d'entrée pour les tests automatisés (mêmes fonctions que l'interface)
+  window.lixuaEssaiDebug = {
+    loadCsv: function (name, text) { var r = E.ingestCsv(text); applyResult(r, name); return r; },
+    loadFile: function (name, base64) {
+      var bin = atob(base64), buf = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) { buf[i] = bin.charCodeAt(i); }
+      var factory = window.XLSX ? function (b) { return window.XLSX.read(b, { type: "array" }); } : null;
+      var r = E.ingestFile(name, buf, factory);
+      applyResult(r, name);
+      return r;
+    },
+    ask: function (text) { ask(text); var last = els.thread.lastChild; return last ? last.querySelector(".body").textContent : ""; },
+    state: function () { return { listings: state.listings.length, office: state.office, turns: state.turns }; },
+    respond: function (text) { return E.respond(state.listings, state.office, text); }
+  };
+})();
+</script>
+</body>
+</html>
