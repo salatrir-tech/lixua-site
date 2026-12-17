@@ -451,6 +451,18 @@
    "es": "Puede contactarnos en {phone} o {email}.",
    "fr": "Vous pouvez nous joindre au {phone} ou à {email}."
   },
+  "currency_excluded": {
+   "ar": "{n} إعلانًا بعملة {others} لم تتم مقارنتها.",
+   "en": "{n} listing(s) are priced in {others} and were not compared.",
+   "es": "{n} anuncio(s) están en {others} y no se han comparado.",
+   "fr": "{n} annonce(s) sont affichées en {others} et n'ont pas été comparées."
+  },
+  "currency_used": {
+   "ar": "قارنت بالعملة {cur}، وهي العملة الأساسية في إعلاناتكم.",
+   "en": "I compared in {cur}, the main currency of your listings.",
+   "es": "He comparado en {cur}, la moneda principal de sus anuncios.",
+   "fr": "J'ai comparé en {cur}, la devise principale de vos annonces."
+  },
   "field_line": {
    "ar": "العقار [{ref}] {title} — {label}: {value}.",
    "en": "Listing [{ref}] {title} — {label}: {value}.",
@@ -808,6 +820,47 @@
     return { max: value, min: null, label: raw };
   }
 
+  var CURRENCY_WORDS = [
+    ["MAD", ["mad", "dh", "dhs", "dirham", "dirhams", "\u062f\u0631\u0647\u0645", "\u062f\u0631\u0627\u0647\u0645"]],
+    ["EUR", ["eur", "euro", "euros", "\u20ac"]],
+    ["USD", ["usd", "dollar", "dollars", "$"]]
+  ];
+
+  function currencyOf(row) {
+    return String(row.currency || "MAD").toUpperCase();
+  }
+
+  function detectCurrency(text) {
+    var t = norm(text);
+    var raw = String(text || "").toLowerCase();
+    for (var i = 0; i < CURRENCY_WORDS.length; i++) {
+      var code = CURRENCY_WORDS[i][0], words = CURRENCY_WORDS[i][1];
+      for (var j = 0; j < words.length; j++) {
+        var w = words[j];
+        if (w === "$" || w === "\u20ac") {
+          if (raw.indexOf(w) !== -1) { return code; }
+        } else if (/^[\x00-\x7f]+$/.test(w)) {
+          if (new RegExp("(?:^|[^a-z])" + w + "(?:[^a-z]|$)").test(t)) { return code; }
+        } else if (String(text || "").indexOf(w) !== -1) {
+          return code;
+        }
+      }
+    }
+    return null;
+  }
+
+  function dominantCurrency(rows) {
+    var counts = {}, order = [];
+    rows.forEach(function (r) {
+      var c = currencyOf(r);
+      if (counts[c] === undefined) { counts[c] = 0; order.push(c); }
+      counts[c] += 1;
+    });
+    var best = null, bestN = 0;
+    order.forEach(function (c) { if (counts[c] > bestN) { best = c; bestN = counts[c]; } });
+    return best || "MAD";
+  }
+
   function parseRooms(text) {
     var t = norm(text);
     var m = t.match(/\b(?:t|f)\s?(\d)\b/);
@@ -1076,8 +1129,23 @@
     var lang = detectLang(text);
     var intent = classify(text);
     var filters = parseFilters(text);
-    var places = placesIn(text, listings);
-    var found = search(text, listings);
+    // Un budget ne se compare qu'a des prix de la meme devise : aucune conversion.
+    var scope = listings, currencyNote = null;
+    if (filters.max_price || filters.min_price) {
+      var named = detectCurrency(text);
+      var wanted = named || dominantCurrency(listings);
+      var same = listings.filter(function (r) { return currencyOf(r) === wanted; });
+      var others = [];
+      listings.forEach(function (r) {
+        var c = currencyOf(r);
+        if (c !== wanted && others.indexOf(c) === -1) { others.push(c); }
+      });
+      others.sort();
+      currencyNote = { currency: wanted, excluded: listings.length - same.length, others: others, named: !!named };
+      if (same.length) { scope = same; }
+    }
+    var places = placesIn(text, scope);
+    var found = search(text, scope);
     var rows = found.rows, fields = found.fields;
     filters = found.filters;
     var lead = extractLeadFields(text, filters, places);
@@ -1115,7 +1183,7 @@
         reply = t(lang, "no_match") + " " + t(lang, "ask_contact"); refused = 1;
       }
     } else {
-      var cities = citiesMentioned(text, listings);
+      var cities = citiesMentioned(text, scope);
       var budgetTooLow = !!(filters.max_price && rows.length &&
         rows.every(function (r) { return (r.price || 0) > filters.max_price; }));
       if (budgetTooLow) {
@@ -1147,7 +1215,7 @@
           if (lead.phone || lead.email) { reply += "\n" + t(lang, "thanks"); }
         }
       } else {
-        var near = nearestAbove(listings, text, filters.max_price);
+        var near = nearestAbove(scope, text, filters.max_price);
         if (near) {
           sources.push({ id: near.id, ref: near.ref, fields: ["price"] });
           reply = t(lang, "above_budget", { ref: near.ref, price: fmtPrice(near, lang) });
@@ -1157,6 +1225,15 @@
         }
         refused = 1; handoff = true;
       }
+    }
+
+    if (currencyNote && intent === "search") {
+      var notes = [];
+      if (!currencyNote.named) { notes.push(t(lang, "currency_used", { cur: currencyNote.currency })); }
+      if (currencyNote.excluded) {
+        notes.push(t(lang, "currency_excluded", { n: currencyNote.excluded, others: currencyNote.others.join(", ") }));
+      }
+      if (notes.length) { reply = reply + "\n" + notes.join(" "); }
     }
 
     return { reply: reply, lang: lang, intent: intent, refused: !!refused, handoff: !!handoff,
@@ -1461,6 +1538,9 @@
     ingestWorkbook: ingestWorkbook,
     ingestFile: ingestFile,
     dominantCity: dominantCity,
+    detectCurrency: detectCurrency,
+    currencyOf: currencyOf,
+    dominantCurrency: dominantCurrency,
     sniffDelimiter: sniffDelimiter,
     aliases: ALIASES
   };
